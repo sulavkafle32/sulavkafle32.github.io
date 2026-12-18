@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sulav Kafle, Ph.D.</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Sulav Kafle, Ph.D. — CFD, heat transfer, GPU-accelerated scientific computing, and physics-based machine learning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: single centered column (max 1040px); each section has a narrow label rail on the left at desktop width, stacking to one column on phones. Signature: a CFD-style thermal colorbar. */
+:root{
+  --bg:#f6f8fb; --surface:#ffffff; --ink:#14202e; --muted:#536274; --line:#d9e1ea;
+  --accent:#0b5aa6; --accent-ink:#ffffff; --hot:#d9480f; --chip:#e8f0f8;
+  --c1:#2b2d8f; --c2:#1f78c8; --c3:#2ec4c4; --c4:#f2d13a; --c5:#f08a24; --c6:#c4271f;
+  --f-display:"Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body:"Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif;
+  --f-mono:"JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d141c; --surface:#131d28; --ink:#e6edf5; --muted:#9aaabb; --line:#243243;
+    --accent:#5aa9f0; --accent-ink:#0d141c; --hot:#ff8a4c; --chip:#1a2938; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d141c; --surface:#131d28; --ink:#e6edf5; --muted:#9aaabb; --line:#243243;
+  --accent:#5aa9f0; --accent-ink:#0d141c; --hot:#ff8a4c; --chip:#1a2938; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+.mono{font-family:var(--f-mono)}
+
+/* Hero */
+.hero{padding-block:56px 36px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:center}
+.eyebrow{font-family:var(--f-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font-size:clamp(38px,6vw,60px);font-weight:800;letter-spacing:-.02em;margin-top:10px}
+.hero .role{font-family:var(--f-display);font-weight:500;font-size:clamp(18px,2.2vw,22px);color:var(--muted);margin-top:10px}
+.hero p.lede{max-width:60ch;margin:18px 0 0}
+.colorbar{margin-top:22px;max-width:440px}
+.colorbar .bar{height:10px;border-radius:2px;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4),var(--c5),var(--c6))}
+.colorbar .ticks{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:11.5px;color:var(--muted);margin-top:4px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:6px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--surface);cursor:pointer;font-family:var(--f-body)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.email{font-family:var(--f-mono);font-size:14px;color:var(--muted);margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.email span{user-select:all;color:var(--ink)}
+.copy{font-size:13px;padding:4px 10px}
+.wavecard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 18px 12px}
+.wavecard svg{width:100%;height:auto;display:block}
+.wavecard figcaption{font-size:13.5px;color:var(--muted);margin-top:8px}
+
+/* Numbers */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-block:8px 8px}
+.stat{background:var(--surface);padding:18px 18px 16px}
+.stat .n{font-family:var(--f-display);font-weight:800;font-size:32px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat .n em{font-style:normal;color:var(--hot)}
+.stat .l{font-size:14px;color:var(--muted);line-height:1.4;margin-top:2px}
+
+/* Sections */
+section.block{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px;padding-block:44px;border-top:1px solid var(--line);scroll-margin-top:52px}
+section.block > h2{position:sticky;top:64px;align-self:start}
+section.block > h2{font-size:15px;font-family:var(--f-mono);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:4px}
+.prose{max-width:66ch}
+.prose p{margin:0 0 12px}
+
+/* Featured GPU project */
+.feature h3.big{font-size:clamp(24px,3vw,30px);font-weight:800;letter-spacing:-.01em}
+.feature .sub{color:var(--muted);margin:8px 0 18px;max-width:66ch}
+.fig{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.fig .frame{background:#fff;border-radius:6px;overflow:hidden;display:block}
+.fig img,.fig video{display:block;width:100%;height:auto}
+.fig figcaption{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.45}
+.fig figcaption b{color:var(--ink);font-weight:600}
+a.zoom{cursor:zoom-in}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px;margin-top:16px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 6px}
+.kpi{border-top:3px solid var(--hot);background:var(--surface);border-radius:0 0 8px 8px;padding:12px 14px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpi .n{font-family:var(--f-display);font-weight:800;font-size:26px;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13.5px;color:var(--muted);line-height:1.4}
+.feature h4{font-family:var(--f-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:32px 0 12px;font-weight:600}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px}
+.steps li{position:relative;padding-left:34px;font-size:15.5px}
+.steps li b{display:block;font-family:var(--f-display);font-size:16px;margin-bottom:2px}
+.steps li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--chip);color:var(--accent);font-family:var(--f-mono);font-size:12.5px;font-weight:600;display:grid;place-items:center}
+.steps{counter-reset:st}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gallery .wide{grid-column:1/-1}
+.note{font-size:15px;border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin-top:18px;max-width:70ch}
+dialog#lb{border:none;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog#lb::backdrop{background:rgba(6,10,16,.85)}
+dialog#lb img{display:block;max-width:96vw;max-height:88vh;background:#fff;border-radius:6px}
+dialog#lb button{position:fixed;top:14px;right:18px}
+
+/* Top menu */
+.topnav{position:sticky;top:0;z-index:20;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(8px);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+.topnav .in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:6px 18px;padding:10px 0;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.topnav .in::-webkit-scrollbar{display:none}
+.topnav .me-name{font-family:var(--f-display);font-weight:800;font-size:16px;color:var(--ink);text-decoration:none;margin-right:auto;padding-right:12px}
+.topnav a.l{font-size:14.5px;font-weight:600;color:var(--muted);text-decoration:none}
+.topnav a.l:hover{color:var(--accent)}
+
+/* At a glance mosaic */
+.glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+.tile{position:relative;display:block;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line);text-decoration:none}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.tile:hover img{transform:scale(1.05)}
+.tile span{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 10px;background:linear-gradient(rgba(8,14,22,0),rgba(8,14,22,.85));color:#fff;font-weight:600;font-size:15px;line-height:1.3}
+.tile span small{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:400;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){.tile img{transition:none}.tile:hover img{transform:none}}
+
+/* Sub-projects inside a featured section */
+.subproj{margin-top:40px;padding-top:30px;border-top:1px dashed var(--line);scroll-margin-top:64px}
+.subproj.first{margin-top:26px}
+.ph{display:flex;align-items:baseline;gap:12px;font-size:22px;font-weight:700}
+.ph .num{font-family:var(--f-mono);font-size:13px;color:var(--hot);font-weight:600;flex:none}
+.subproj .when{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);margin-top:6px}
+.subproj > p{max-width:68ch;margin:10px 0 14px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.fig.small .frame{display:flex;justify-content:center;padding:8px}
+.fig.small .frame img{width:auto;max-width:100%}
+.tablecard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0;overflow-x:auto}
+.tablecard .cap{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.45}
+.mini{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.mini th,.mini td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}
+.mini th:first-child,.mini td:first-child{text-align:left}
+.mini th{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-weight:600;vertical-align:bottom}
+.mini tr:last-child td{border-bottom:none}
+.credit{font-size:13px;color:var(--muted);font-style:italic;margin-top:10px}
+.pubref{display:inline-block;font-family:var(--f-mono);font-size:12px;background:var(--chip);padding:3px 8px;border-radius:4px;margin:2px 6px 2px 0}
+
+/* Card images */
+.card .thumb{display:block;margin:-20px -20px 6px;aspect-ratio:16/9;background:#fff;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;overflow:hidden}
+.card .thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.card .thumb.cover img{object-fit:cover}
+
+/* Projects */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h3{font-size:19px;font-weight:700}
+.card .meta{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+.card p{margin:0;font-size:16px}
+.card .result{border-left:3px solid var(--hot);padding-left:12px;font-size:15.5px}
+.card .result b{font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.tag{font-family:var(--f-mono);font-size:12px;background:var(--chip);color:var(--ink);padding:3px 8px;border-radius:4px}
+
+/* Timeline */
+.tl{display:flex;flex-direction:column;gap:26px}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.job h3{font-size:19px}
+.job .when{font-family:var(--f-mono);font-size:13px;color:var(--muted);white-space:nowrap;padding-top:4px}
+.job .org{grid-column:1/-1;color:var(--muted);font-size:15.5px}
+.job ul{grid-column:1/-1;margin:6px 0 0;padding-left:20px}
+.job li{margin-bottom:4px}
+
+/* Publications */
+.pubs{display:flex;flex-direction:column;gap:6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters button{font-family:var(--f-body);font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+ol.publist{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:12px}
+ol.publist li{padding-left:4px}
+ol.publist .venue{font-style:italic}
+ol.publist .kind{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-left:6px}
+.me{font-weight:600}
+
+/* Skills */
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
+.skills h3{font-size:15px;font-family:var(--f-body);font-weight:600;margin-bottom:6px}
+.skills .tags{margin-top:0;padding-top:0}
+
+.edu{display:flex;flex-direction:column;gap:10px}
+.edu div{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.edu .yr{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding-block:28px 40px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr);padding-block:36px 24px}
+  .stats,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  section.block{grid-template-columns:minmax(0,1fr);gap:14px;padding-block:32px}
+  .grid,.skills,.gallery,.duo,.steps,.pair,.trio{grid-template-columns:minmax(0,1fr)}
+  .glance{grid-template-columns:repeat(2,minmax(0,1fr))}
+  section.block > h2{position:static}
+  .ph{font-size:19px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .wave-path{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.4s ease-out .3s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+}
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Sections"><div class="in">
+  <a class="me-name" href="#top">Sulav Kafle</a>
+  <a class="l" href="#gpu">GPU solver</a>
+  <a class="l" href="#fasflow">Fasflow</a>
+  <a class="l" href="#hypersonics">Hypersonics</a>
+  <a class="l" href="#projects">Projects</a>
+  <a class="l" href="#experience">Experience</a>
+  <a class="l" href="#publications">Publications</a>
+</div></nav>
+<div class="wrap" id="top">
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">Mechanical Engineer · Ph.D.</div>
+    <h1>Sulav Kafle</h1>
+    <div class="role">CFD &amp; heat transfer · GPU-accelerated scientific computing · physics-based machine learning</div>
+    <p class="lede">I build simulation tools that are fast enough to use and checked against real measurements. My work spans hypersonic boundary-layer stability, high-temperature reacting flows, thermal management, and machine learning models trained on simulation data. I am a postdoctoral researcher at the University of Central Florida and received my Ph.D. from the University of Delaware.</p>
+    <div class="colorbar" aria-hidden="true">
+      <div class="bar"></div>
+      <div class="ticks"><span>T/T<sub>∞</sub> 1.0</span><span>2.0</span><span>3.0</span><span>4.0</span><span>5.0</span><span>6.0</span></div>
+    </div>
+    <div class="links">
+      <a class="btn primary" href="https://www.linkedin.com/in/sulavkafle/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://github.com/sulavkafle32" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="#gpu">GPU solver</a>
+      <a class="btn" href="#fasflow">Fasflow solver</a>
+      <a class="btn" href="#hypersonics">Hypersonics</a>
+      <a class="btn" href="#projects">Projects</a>
+      <a class="btn" href="#publications">Publications</a>
+    </div>
+    <div class="email">Email: <span id="email-text">kaflesulav4@gmail.com</span> <button class="btn copy" id="copy-email" type="button">Copy</button></div>
+  </div>
+  <figure class="wavecard" style="margin:0">
+    <svg id="wave" viewBox="0 0 420 200" role="img" aria-label="Growth of a second-mode instability wave along a hypersonic boundary layer">
+      <defs>
+        <linearGradient id="wg" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="var(--c2)"/><stop offset=".55" stop-color="var(--c3)"/><stop offset=".8" stop-color="var(--c5)"/><stop offset="1" stop-color="var(--c6)"/>
+        </linearGradient>
+      </defs>
+      <line x1="30" y1="100" x2="405" y2="100" stroke="var(--line)" stroke-width="1"/>
+      <line x1="30" y1="20" x2="30" y2="180" stroke="var(--line)" stroke-width="1"/>
+      <path id="env-top" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4"/>
+      <path id="env-bot" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4"/>
+      <path class="wave-path" id="wave-path" fill="none" stroke="url(#wg)" stroke-width="2.2"/>
+      <text x="400" y="194" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--muted)">x (streamwise) →</text>
+      <text x="36" y="28" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--muted)">p′ · Mach 6 second mode</text>
+    </svg>
+    <figcaption>A disturbance wave growing along a Mach 6 boundary layer, the kind of instability my Ph.D. studied and controlled with patterned wall heating and cooling.</figcaption>
+  </figure>
+</header>
+
+<div class="stats" role="list">
+  <div class="stat" role="listitem"><div class="n">3.7<em>×</em></div><div class="l">one A100 GPU vs. a 32-core CPU node, 3D Taylor–Green vortex (250k cells)</div></div>
+  <div class="stat" role="listitem"><div class="n">13</div><div class="l">publications and presentations, incl. 2 <i>AIAA Journal</i> papers (2026)</div></div>
+  <div class="stat" role="listitem"><div class="n">8+</div><div class="l">years in CFD, heat transfer, and experiments</div></div>
+  <div class="stat" role="listitem"><div class="n">7</div><div class="l">graduate and undergraduate students mentored</div></div>
+</div>
+
+<div class="glance" aria-label="Research at a glance">
+  <a class="tile" href="#gpu"><img src="img/tgv_vorticity_panels.webp" style="object-position:50% 70%" loading="lazy" alt="Vorticity iso-surfaces of the Taylor–Green vortex in a cube"><span><small>GPU solver</small>Taylor–Green turbulence on one A100</span></a>
+  <a class="tile" href="#fasflow"><img src="img/ff_sphere_mach5.webp" loading="lazy" alt="Mach number contours around a sphere at Mach 5"><span><small>Fasflow</small>Mach 5 flow over a sphere</span></a>
+  <a class="tile" href="#hyp-forcing"><img src="img/rf_pressure_zoom.webp" style="object-position:62% 92%;transform-origin:62% 92%" loading="lazy" alt="Pressure perturbation wave packets in a hypersonic boundary layer"><span><small>Reacting hypersonics</small>Second-mode wave packets</span></a>
+  <a class="tile" href="#hyp-exp"><img src="img/hs_cone_cad.webp" style="object-fit:contain;background:#fff" loading="lazy" alt="Cut-away model of the cone with heaters and coolers"><span><small>Wind-tunnel model</small>Heated and cooled Mach 6 cone</span></a>
+  <a class="tile" href="#fasflow"><img src="img/ff_adjoint_cone.webp" style="object-position:50% 20%" loading="lazy" alt="Adjoint field for wall heat flux around a sphere-cone"><span><small>Fasflow</small>Hypersonic sphere-cone with adjoint</span></a>
+  <a class="tile" href="#engine"><img src="img/engine_rig.webp" loading="lazy" alt="Instrumented spark-ignition engine on the test bed"><span><small>Experiments</small>Engine test cell, IIT Kanpur</span></a>
+</div>
+
+<section class="block" id="about">
+  <h2>About</h2>
+  <div class="prose">
+    <p>My research sits where physics-based simulation, high-performance computing, and data meet. During my Ph.D. I studied how wall temperature and high-temperature gas effects change the growth of instabilities in hypersonic boundary layers, and I designed surface heating and cooling patterns that reduce disturbance growth. I compared every result with wind-tunnel and infrared thermography data from experimental groups.</p>
+    <p>As a postdoc, I ported a production compressible CFD solver to NVIDIA GPUs, added high-temperature thermochemistry, and profiled it in detail to find where the time really goes. Before graduate school, I designed and ran an engine test cell, so I know how measurements are made and where models and experiments tend to disagree.</p>
+    <p>I am interested in fast, validated simulation for engineering decisions: GPU solvers, surrogate and reduced-order models, and digital twins.</p>
+  </div>
+</section>
+
+<section class="block feature" id="gpu">
+  <h2>Featured project</h2>
+  <div>
+    <div class="eyebrow">Postdoc · University of Central Florida · 2026</div>
+    <h3 class="big" style="margin-top:8px">Porting a hypersonic reacting-flow CFD solver to the GPU</h3>
+    <p class="sub">I moved the time loop of HEGEL, a Fortran finite-volume solver for high-temperature, thermochemical-nonequilibrium flows, onto NVIDIA A100 GPUs with OpenACC. Every step was checked against the original CPU code, and the GPU results match it to double-precision round-off (about 10<sup>−16</sup>) on 1D, 2D, and 3D cases, including fully periodic and reacting flows.</p>
+
+    <figure class="fig">
+      <a class="frame zoom" href="img/tgv_vorticity_panels.webp"><img src="img/tgv_vorticity_panels.webp" width="1600" height="1760" loading="lazy" alt="Four 3D panels of z-vorticity iso-surfaces in a cube, red positive and blue negative, at t* = 3.00, 6.99, 9.59 and 13.98, going from smooth rolled-up vortices to fine-grained turbulence."></a>
+      <figcaption><b>Taylor–Green vortex at Re = 1600, run on one GPU.</b> Iso-surfaces of z-vorticity (red positive, blue negative) on a 63³ grid (250,047 cells). The large vortices roll up (a), break down (b), reach peak dissipation near t* ≈ 9.6 (c), and decay as small-scale turbulence (d).</figcaption>
+    </figure>
+
+    <div class="duo">
+      <figure class="fig">
+        <div class="frame"><video class="anim" src="img/tgv_isosurface.mp4" poster="img/tgv_isosurface_poster.jpg" width="640" height="640" autoplay muted loop playsinline preload="metadata" aria-label="Animation of vorticity iso-surfaces evolving from the initial Taylor–Green vortex cells to turbulence"></video></div>
+        <figcaption><b>Time evolution</b> of the vorticity iso-surfaces from the initial vortex cells (t* = 0).</figcaption>
+      </figure>
+      <figure class="fig">
+        <div class="frame"><video class="anim" src="img/tgv_growth_decay.mp4" poster="img/tgv_growth_decay_poster.jpg" width="1232" height="528" autoplay muted loop playsinline preload="metadata" aria-label="Animation of a vorticity slice alongside the kinetic-energy and dissipation curves over time"></video></div>
+        <figcaption><b>Growth and decay.</b> A vorticity slice (left) next to kinetic energy and dissipation rate (right) as the flow transitions and decays.</figcaption>
+      </figure>
+    </div>
+
+    <div class="kpis" role="list">
+      <div class="kpi" role="listitem"><div class="n">3.7×</div><div class="l">1 A100 vs. 32 CPU ranks, 3D Taylor–Green to t* = 20 (25 min vs. 1 h 33 min)</div></div>
+      <div class="kpi" role="listitem"><div class="n">123×</div><div class="l">1 A100 vs. 1 CPU core, 5-species reacting shock tube (14 s vs. 1,724 s)</div></div>
+      <div class="kpi" role="listitem"><div class="n">10<sup>−16</sup></div><div class="l">CPU vs. GPU relative difference, the floor of double precision</div></div>
+      <div class="kpi" role="listitem"><div class="n">5.3×</div><div class="l">faster implicit linear solve on the GPU (CUDA PETSc, Jacobi)</div></div>
+    </div>
+
+    <h4>How it was done</h4>
+    <ol class="steps">
+      <li><b>Keep the data on the GPU</b>Copy the mesh and solution to the GPU once, run every time step there, and copy back only for output. No host–device traffic inside the time loop.</li>
+      <li><b>Directives, not a rewrite</b>OpenACC kept one Fortran source tree. I flattened the object-oriented code (classes, procedure pointers) into plain arrays and routines the GPU can call.</li>
+      <li><b>Two compilers, one binary</b>The framework builds with gfortran and the kernels with nvfortran. A small bridge layer and a fixed build order link them together.</li>
+      <li><b>Thermochemistry on the device</b>Replaced the host thermochemistry library with generated Pyrometheus code for 5-species air with two temperatures, and tracked down several defects by comparing the two.</li>
+      <li><b>3D and periodic boundaries</b>Added triply periodic wrapping and a 3D cell gradient on the device. Every predicted face and halo count matched exactly.</li>
+      <li><b>Implicit solver</b>Linked CUDA PETSc, ported the flux Jacobian to the GPU, and used COO matrix assembly so faces write without atomic operations. The Jacobian matches the CPU exactly in subsonic and supersonic regimes.</li>
+    </ol>
+
+    <h4>Results</h4>
+    <div class="gallery">
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/tgv_ke_dissipation.webp"><img src="img/tgv_ke_dissipation.webp" width="1600" height="693" loading="lazy" alt="Kinetic energy and dissipation rate versus t* for the Taylor–Green vortex; the GPU curve lies on the CPU curve, with peak dissipation 8.911e-3 at t* = 9.585 on both."></a>
+        <figcaption><b>CPU (32 ranks) vs. GPU (1 device), 101 snapshots.</b> Kinetic energy and dissipation rate lie on top of each other. Peak dissipation is 8.911×10<sup>−3</sup> at t* = 9.585 on both, and mass and energy are conserved to round-off.</figcaption>
+      </figure>
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/tgv_debonis.webp"><img src="img/tgv_debonis.webp" width="1600" height="627" loading="lazy" alt="Kinetic energy and dissipation compared with the DeBonis 2013 reference data."></a>
+        <figcaption><b>Against the published benchmark (DeBonis, AIAA 2013-0382).</b> With a second-order skew-symmetric flux on a 64³ grid, peak dissipation is 31% below the reference, which uses a 13-point high-order scheme. This is a resolution and scheme effect, not a GPU one, and it sets up the next step: higher resolution.</figcaption>
+      </figure>
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/tgv_spectra.webp"><img src="img/tgv_spectra.webp" width="1600" height="679" loading="lazy" alt="Kinetic energy spectra at five times for CPU and GPU, and the relative difference between them by wavenumber."></a>
+        <figcaption><b>Energy spectra.</b> CPU and GPU spectra are indistinguishable at every wavenumber. The fraction of energy placed differently is 1.9×10<sup>−16</sup> at t* = 2 and grows only to 6.7×10<sup>−12</sup> by t* = 18, the expected slow growth of round-off in a turbulent flow.</figcaption>
+      </figure>
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/reacting_shock_tube.webp"><img src="img/reacting_shock_tube.webp" width="1500" height="982" loading="lazy" alt="Density, velocity, pressure and species mole fractions for a reacting shock tube, GPU with Pyrometheus against CPU with PLATO."></a>
+        <figcaption><b>Reacting shock tube, 5-species air at 3000 K.</b> GPU with Pyrometheus (black) against the CPU with PLATO (red dashed) at t = 100 µs on 10,000 cells. The GPU ran in 14 s against 1,724 s on one CPU core, and element mass is conserved exactly.</figcaption>
+      </figure>
+      <figure class="fig">
+        <a class="frame zoom" href="img/sod_1d_density.webp"><img src="img/sod_1d_density.webp" width="1200" height="573" loading="lazy" alt="Sod shock tube density profile: CPU, GPU and exact solution overlap."></a>
+        <figcaption><b>1D Sod shock tube.</b> CPU, GPU and the exact solution overlap. Density, pressure and temperature are bit-for-bit identical between CPU and GPU.</figcaption>
+      </figure>
+      <figure class="fig">
+        <a class="frame zoom" href="img/sod_1m_walltime.webp"><img src="img/sod_1m_walltime.webp" width="1100" height="562" loading="lazy" alt="Wall time bar chart for 1 million cells: CPU 1 core 5491 s, 16 cores 430 s, 32 cores 302 s, GPU 200 s."></a>
+        <figcaption><b>Scaling at 1 million cells.</b> One A100 finished in 200 s against 302 s on 32 cores and 5,491 s on one core. On small meshes the CPU node still wins, because the GPU needs enough work to stay busy.</figcaption>
+      </figure>
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/sod_2d_large.webp"><img src="img/sod_2d_large.webp" width="1200" height="733" loading="lazy" alt="2D shock tube on a 1000 by 1000 mesh: GPU density, pressure and velocity against the exact solution."></a>
+        <figcaption><b>2D shock tube, 1000 × 1000 cells (1 million).</b> GPU density, pressure and velocity against the exact solution; 82.6 s on one GPU.</figcaption>
+      </figure>
+    </div>
+
+    <p class="note"><b>A lesson from the implicit solver:</b> the best preconditioner on the CPU is the worst on the GPU. ILU needs fewer iterations but each row waits for the one before it, so the GPU sits idle. Jacobi treats every row independently, and on the A100 it solved 9.2× faster than ASM + ILU with bit-identical residual histories.</p>
+
+    <div class="tags" style="margin-top:18px"><span class="tag">OpenACC</span><span class="tag">Fortran</span><span class="tag">nvfortran</span><span class="tag">CUDA PETSc</span><span class="tag">NVIDIA A100</span><span class="tag">Pyrometheus</span><span class="tag">MPI</span><span class="tag">Slurm</span><span class="tag">Verification</span></div>
+  </div>
+</section>
+
+<section class="block feature" id="fasflow">
+  <h2>New solver</h2>
+  <div>
+    <div class="eyebrow">Independent project · 2026</div>
+    <h3 class="big" style="margin-top:8px">Fasflow: a CUDA Fortran perfect-gas CFD solver written from scratch</h3>
+    <p class="sub">Fasflow is my own finite-volume solver for compressible perfect-gas flows, designed for GPUs in CUDA Fortran and parallelized across GPUs with MPI. It solves the Euler and Navier–Stokes equations in 1D, 2D and 3D and for axisymmetric flows, on body-fitted curvilinear and multi-block Plot3D/CGNS grids, with explicit and implicit time stepping and a discrete adjoint for gradients. The whole solver is differentiable: the same source compiles with real, dual-number and complex arithmetic, which gives exact derivatives for the adjoint, for Newton–Krylov solves, for shape gradients and for inverse problems. Every feature is covered by an automated regression suite.</p>
+
+    <figure class="fig">
+      <a class="frame zoom" href="img/ff_sphere_mach5.webp"><img src="img/ff_sphere_mach5.webp" width="1587" height="552" loading="lazy" alt="Mach number contours around a sphere at Mach 5 for Steger-Warming, Roe with H-correction and Roe without H-correction, and pressure along the stagnation line compared with the Billig standoff and the Rayleigh pitot pressure."></a>
+      <figcaption><b>Mach 5 sphere, axisymmetric, on a 60 × 40 body-fitted grid.</b> Shock standoff is 0.154 r<sub>n</sub> with Steger–Warming, 0.159 with AUSM+ and 0.154 with Roe plus H-correction (Billig correlation 0.163), and stagnation pressure is within 1–3% of the Rayleigh pitot value. Plain Roe develops the carbuncle: the shock moves out to 0.174 and stagnation pressure drops to 0.915 of pitot. The multi-dimensional H-correction removes it.</figcaption>
+    </figure>
+
+    <div class="kpis" role="list">
+      <div class="kpi" role="listitem"><div class="n">494/494</div><div class="l">regression checks pass (exact solutions, conservation, symmetry, golden files, derivatives)</div></div>
+      <div class="kpi" role="listitem"><div class="n">204/204</div><div class="l">MPI runs on up to 12 ranks bit-identical to the serial run</div></div>
+      <div class="kpi" role="listitem"><div class="n">4.4×10<sup>−16</sup></div><div class="l">largest relative drift of mass, momentum and energy over a run</div></div>
+      <div class="kpi" role="listitem"><div class="n">~10<sup>−6</sup></div><div class="l">adjoint gradients vs. finite differences (relative error)</div></div>
+    </div>
+
+    <h4>What it does</h4>
+    <ol class="steps">
+      <li><b>Six flux schemes</b>AUSM, AUSM+, Roe, low-Mach Roe, Steger–Warming and Van Leer, at first or second order with MUSCL reconstruction, a positivity fallback, and an H-correction that cures the Roe carbuncle.</li>
+      <li><b>Euler and Navier–Stokes</b>1D, 2D and 3D plus axisymmetric flows, with constant, Sutherland and power-law viscosity, each verified on its own.</li>
+      <li><b>Real geometries</b>Body-fitted curvilinear grids (built-in sphere-cone or Plot3D input), multi-block Plot3D and CGNS input, and inflow, outflow, far-field, wall, blowing-wall, radiative-equilibrium-wall and axis boundary conditions.</li>
+      <li><b>Explicit and implicit</b>Explicit RK4, an implicit DPLR line-relaxation solver, and GMRES preconditioned with DPLR for fast steady-state convergence.</li>
+      <li><b>Multi-GPU by design</b>MPI domain decomposition with two-layer halos. Results are bit-for-bit identical to a serial run on any number of ranks, so parallel runs never change the answer.</li>
+      <li><b>Discrete adjoint</b>Gradients of wall forces with respect to freestream velocity, pressure, density and wall temperature, from one adjoint solve. The Jacobian is now exact, built with automatic differentiation (see recent results below).</li>
+    </ol>
+
+    <h4>Verification</h4>
+    <div class="gallery">
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/ff_implicit_conv.webp"><img src="img/ff_implicit_conv.webp" width="1800" height="570" loading="lazy" alt="Density residual versus implicit step for Steger-Warming, Roe with H-correction and AUSM+; GMRES with DPLR drops 12 orders in about 60 steps while DPLR alone converges slowly or stalls."></a>
+        <figcaption><b>Implicit convergence, Mach 5 sphere at second order.</b> GMRES with a DPLR preconditioner drops the residual by 12 orders of magnitude in about 60 implicit steps for all three fluxes. DPLR alone is still converging after 300 steps, and stalls with Roe plus H-correction.</figcaption>
+      </figure>
+      <figure class="fig">
+        <a class="frame zoom" href="img/ff_sod.webp"><img src="img/ff_sod.webp" width="1300" height="855" loading="lazy" alt="Sod shock tube density, velocity, pressure and internal energy from Fasflow against the exact Riemann solution."></a>
+        <figcaption><b>Sod shock tube vs. the exact Riemann solution</b> (AUSM+, second order, t = 0.2). The L1 density error is 1.5×10<sup>−3</sup>.</figcaption>
+      </figure>
+      <figure class="fig">
+        <a class="frame zoom" href="img/ff_blast.webp"><img src="img/ff_blast.webp" width="1300" height="855" loading="lazy" alt="Blast-wave problem density, velocity, pressure and internal energy from Fasflow against the exact solution."></a>
+        <figcaption><b>Strong blast wave vs. the exact solution</b> (Roe, second order, t = 0.012). The thin, sixfold-compressed density shell is captured, with an L1 density error of 4.8×10<sup>−2</sup>.</figcaption>
+      </figure>
+      <figure class="fig">
+        <a class="frame zoom" href="img/ff_vortex.webp"><img src="img/ff_vortex.webp" width="832" height="675" loading="lazy" alt="Density contours of a 2D isentropic vortex on a 200 by 200 grid."></a>
+        <figcaption><b>2D isentropic vortex</b> on a 200 × 200 grid (Roe, second order, t = 1). The vortex keeps its circular shape as it is carried across the domain.</figcaption>
+      </figure>
+      <figure class="fig">
+        <a class="frame zoom" href="img/ff_mpi_scaling_cpu.webp"><img src="img/ff_mpi_scaling_cpu.webp" width="1300" height="520" loading="lazy" alt="CPU strong scaling on a 96 cubed grid and weak scaling at 64 cubed cells per rank, for 1, 2 and 4 MPI ranks."></a>
+        <figcaption><b>MPI scaling on CPU cores.</b> Strong scaling on a 96³ grid reaches 3.27× on 4 ranks, and weak scaling keeps 88% efficiency at 4 ranks.</figcaption>
+      </figure>
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/ff_tgv_roe_lm.webp"><img src="img/ff_tgv_roe_lm.webp" width="1690" height="624" loading="lazy" alt="Taylor-Green vortex dissipation rate and kinetic energy versus time with low-Mach Roe on 32, 64 and 128 cubed grids, with the spectral DNS peak marked."></a>
+        <figcaption><b>Taylor–Green vortex, Re = 1600, Mach 0.1, low-Mach Roe.</b> With grid refinement the dissipation peak moves toward the spectral DNS value (0.0127 at t ≈ 9): 0.0132 at t = 4.8 on 32³, 0.0116 at t = 5.4 on 64³, and 0.0128 at t = 8.3 on 128³.</figcaption>
+      </figure>
+    </div>
+
+    <h4>Recent results · December 2026</h4>
+    <div class="kpis" role="list">
+      <div class="kpi" role="listitem"><div class="n">3×10<sup>−14</sup></div><div class="l">largest difference between adjoint gradients and a complex-step solve of the full converged flow</div></div>
+      <div class="kpi" role="listitem"><div class="n">8.8×10<sup>−14</sup></div><div class="l">shape gradients for six wall bumps vs. the complex-step solve</div></div>
+      <div class="kpi" role="listitem"><div class="n">5×</div><div class="l">fewer residual evaluations for the exact Jacobian with a 5-component dual number (25 instead of 125 in 2D)</div></div>
+      <div class="kpi" role="listitem"><div class="n">3.1%</div><div class="l">rms error of a wall-temperature profile recovered from 10 noisy wall probes</div></div>
+    </div>
+
+    <ol class="steps">
+      <li><b>Exact Jacobian by automatic differentiation</b>Forward-mode dual numbers run through the same residual kernels, so the flux Jacobian is exact rather than a finite-difference estimate. It matches complex-step derivatives to 3×10<sup>−14</sup> or better for every flux scheme, boundary condition and dimension. A 5-component dual gives the same Jacobian bit for bit with five times fewer residual evaluations, and assembles 1.3–1.5× faster on the CPU.</li>
+      <li><b>Adjoint verified to round-off</b>Adjoint gradients of wall force and wall heat flux agree with a complex-step solve of the whole converged flow to 1.7×10<sup>−15</sup>–3.4×10<sup>−14</sup>, instead of the 10<sup>−8</sup>–10<sup>−6</sup> that finite differences allow.</li>
+      <li><b>Exact Newton–Krylov products</b>The implicit DPLR-preconditioned GMRES solver can use the exact dual-number Jacobian–vector product. Finite-difference products differ from it by 1.7×10<sup>−4</sup> on average and up to 10<sup>−2</sup>; on the viscous cone the exact product converges in 81 steps instead of 86.</li>
+      <li><b>Inverse problem: wall temperature from sparse probes</b>Recovered the temperature on all 60 wall faces of a Mach 6 hot-wall sphere-cone, together with the freestream velocity and pressure, from heat-flux and pressure data at 10 wall probes with 3% and 1% noise. The rms error is 3.1% of the mean wall temperature, and it falls from 0.37 to 0.032 as the probes go from 4 to 60. The per-face gradients match a complex-step solve to 1.2×10<sup>−12</sup>.</li>
+      <li><b>Shape gradients</b>Gradients with respect to nose radius, cone half-angle and body length match the complex-step solve to 3×10<sup>−16</sup>–1.1×10<sup>−14</sup>. Hicks–Henne bumps deform the wall of any 2D grid, including grids read from Plot3D files, and the same grid gives bit-identical gradients whether it is generated or read from a file.</li>
+      <li><b>Single vs. double precision</b>An FP32 build differs from FP64 by at most 9×10<sup>−6</sup> (Sod) and reaches its round-off plateau on the implicit Mach 5 sphere in 53 steps (FP64: 54), with the shock standoff the same to six digits. FP32 MPI runs are also bit-identical to serial.</li>
+    </ol>
+
+    <div class="gallery" style="margin-top:18px">
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/ff_ad_accuracy.webp"><img src="img/ff_ad_accuracy.webp" width="1407" height="519" loading="lazy" alt="Relative differences on a log scale: finite differences of converged runs around 1e-6 to 1e-8, while dual-number kernels, Jacobian products, parameter derivatives, Jacobian duality and adjoint versus complex-step solve all lie near 1e-14 to 1e-16."></a>
+        <figcaption><b>How exact are the derivatives?</b> Finite differences of converged runs agree only to 10<sup>−8</sup>–10<sup>−6</sup>. The dual-number kernels, the exact Jacobian and the end-to-end adjoint agree with complex-step references to near machine precision (grey band).</figcaption>
+      </figure>
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/ff_adjoint_cone.webp"><img src="img/ff_adjoint_cone.webp" width="1537" height="479" loading="lazy" alt="Mach number, temperature and adjoint energy component for the wall heat flux around a Mach 3 cold-wall sphere-cone."></a>
+        <figcaption><b>Adjoint of the wall heat flux, Mach 3 cold-wall sphere-cone</b> (Navier–Stokes, 80 × 60). Mach number, temperature, and the energy component of the adjoint. The adjoint shows where flow changes affect the heat load: the stagnation region, the shock and the wall layer downstream.</figcaption>
+      </figure>
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/ff_inverse_setup.webp"><img src="img/ff_inverse_setup.webp" width="1221" height="487" loading="lazy" alt="Temperature field around a Mach 6 sphere-cone with probe faces marked, and the true wall temperature, heat flux and pressure along the wall."></a>
+        <figcaption><b>Inverse problem set-up.</b> Mach 6 hot-wall sphere-cone (60 × 90 cells, 60 wall faces) with probe faces marked, and the true wall temperature with the resulting wall heat flux and pressure.</figcaption>
+      </figure>
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/ff_inverse_baseline.webp"><img src="img/ff_inverse_baseline.webp" width="1541" height="463" loading="lazy" alt="Recovered versus true wall temperature, heat-flux fit through the probe data, and L-BFGS convergence history."></a>
+        <figcaption><b>Wall temperature recovered from 10 probes.</b> (a) Recovered and true wall temperature, (b) the recovered heat flux passing through the noisy probe data, and (c) convergence of the adjoint-driven L-BFGS optimisation.</figcaption>
+      </figure>
+    </div>
+
+    <p class="note"><b>Journal paper in preparation:</b> a full-length paper on Fasflow as a GPU-resident, differentiable finite-volume solver, covering its methods, the discrete adjoint, the inverse problem and the verification, is being drafted.</p>
+
+
+    <div class="tags" style="margin-top:18px"><span class="tag">CUDA Fortran</span><span class="tag">MPI</span><span class="tag">Finite volume</span><span class="tag">Implicit DPLR</span><span class="tag">GMRES</span><span class="tag">Discrete adjoint</span><span class="tag">Automatic differentiation</span><span class="tag">Inverse problems</span><span class="tag">Shape gradients</span><span class="tag">CGNS / Plot3D</span><span class="tag">Verification</span></div>
+  </div>
+</section>
+
+<section class="block feature" id="hypersonics">
+  <h2>Hypersonics</h2>
+  <div>
+    <div class="eyebrow">Ph.D. · University of Delaware, 2022–2025 · Postdoc · UCF, 2026</div>
+    <h3 class="big" style="margin-top:8px">Thermal and high-enthalpy effects on hypersonic boundary-layer transition</h3>
+    <p class="sub">A hypersonic vehicle heats up most where its boundary layer turns turbulent, so predicting and delaying transition matters for design. My research asks how wall temperature, high-temperature gas chemistry, and freestream disturbances change the instability waves that cause transition. I use CFD, linear and nonlinear stability analysis, wind-tunnel comparisons, and machine learning.</p>
+
+    <div class="subproj first" id="hyp-wall">
+      <h3 class="ph"><span class="num">01</span>Controlling the second mode with wall temperature</h3>
+      <p>Heating the whole wall damps the second-mode instability and cooling it strengthens it, but localized heating and cooling behave differently. I ran Mach 6 CFD and linear stability analysis (LST, LPSE) of a 7° cone with uniform, localized, linearly varying, and periodic wall-temperature patterns, and used the disturbance energy equation to explain the mechanism. Periodic patterns lose their effect below a cutoff wavelength, which tells a designer how fine a heating pattern can usefully be.</p>
+      <div class="trio">
+        <figure class="fig"><a class="frame zoom" href="img/hs_uniform.webp"><img src="img/hs_uniform.webp" width="1152" height="648" loading="lazy" alt="N-factor curves for 225 and 250 kHz waves on walls from 200 to 400 K"></a><figcaption><b>Uniform wall temperature, 200–400 K.</b> N-factors of 225 and 250 kHz waves.</figcaption></figure>
+        <figure class="fig"><a class="frame zoom" href="img/hs_wavelength_1L.webp"><img src="img/hs_wavelength_1L.webp" width="1400" height="1120" loading="lazy" alt="N-factors and growth-rate change for a long-wavelength wall-temperature pattern"></a><figcaption><b>Long-wavelength pattern.</b> N-factors with the wall temperature (top) and the change in growth rate (bottom).</figcaption></figure>
+        <figure class="fig"><a class="frame zoom" href="img/hs_wavelength_033L.webp"><img src="img/hs_wavelength_033L.webp" width="1400" height="1120" loading="lazy" alt="N-factors and growth-rate change for a short-wavelength periodic wall-temperature pattern"></a><figcaption><b>Short-wavelength pattern.</b> The same quantities for a finer periodic pattern.</figcaption></figure>
+      </div>
+      <p style="margin-top:12px"><span class="pubref">AIAA SciTech 2026</span><span class="pubref">AIAA AVIATION 2025</span></p>
+    </div>
+
+    <div class="subproj" id="hyp-exp">
+      <h3 class="ph"><span class="num">02</span>Computations against Mach 6 wind-tunnel experiments</h3>
+      <p>With the experimental team at the AFOSR–Notre Dame Large Mach-6 Quiet Tunnel, we tested wall-temperature patterns that can actually be built. The model is a 40 cm, 7° half-angle cone with a low-conductivity PEEK shell, cartridge heaters, and glycol-cooled coolers, run as hot-cold-hot-cold (HCHC), cold-hot-cold-hot (CHCH), and all-hot layouts. I took the wall temperature measured by infrared thermography as the boundary condition for the stability computations, so the two sides compare the same surface.</p>
+      <div class="duo">
+        <figure class="fig small"><a class="frame zoom" href="img/hs_cone_cad.webp"><img src="img/hs_cone_cad.webp" width="393" height="307" loading="lazy" alt="Cut-away drawing of the cone: PEEK shell, coolers, heaters and steel frustum"></a><figcaption><b>Model design:</b> PEEK shell with coolers and heaters.</figcaption></figure>
+        <figure class="fig"><a class="frame zoom" href="img/hs_cone_photo.webp"><img src="img/hs_cone_photo.webp" width="1400" height="498" loading="lazy" alt="Photo of the opened cone model showing the heater and cooling lines"></a><figcaption><b>Inside the built model,</b> with heater wiring and cooling lines.</figcaption></figure>
+      </div>
+      <figure class="fig" style="margin-top:14px"><a class="frame zoom" href="img/hs_ir.webp"><img src="img/hs_ir.webp" width="1188" height="297" loading="lazy" alt="Infrared maps of heat flux and Stanton number on the cone surface"></a><figcaption><b>Infrared thermography:</b> surface heat flux (a) and Stanton number (b) on the patterned cone.</figcaption></figure>
+      <div class="pair">
+        <figure class="fig"><a class="frame zoom" href="img/hs_chch_nfactor.webp"><img src="img/hs_chch_nfactor.webp" width="1160" height="734" loading="lazy" alt="Second-mode N-factors for the CHCH pattern compared with an isothermal 300 K wall"></a><figcaption><b>CHCH pattern vs. a 300 K wall</b> (p<sub>0</sub> = 1000 kPa). Solid: patterned wall; dashed: isothermal.</figcaption></figure>
+        <figure class="fig"><a class="frame zoom" href="img/hs_hchc_nfactor.webp"><img src="img/hs_hchc_nfactor.webp" width="923" height="547" loading="lazy" alt="N-factor envelope for the HCHC pattern compared with the isothermal wall, with the wall temperature"></a><figcaption><b>HCHC pattern:</b> N-factor envelope against the isothermal wall, with the measured wall temperature (blue).</figcaption></figure>
+      </div>
+      <div class="pair">
+        <div class="tablecard">
+          <table class="mini">
+            <thead><tr><th>Frequency</th><th>N-factor change</th><th>Amplitude change</th></tr></thead>
+            <tbody>
+              <tr><td>285 kHz</td><td>6.8%</td><td>32.0%</td></tr>
+              <tr><td>295 kHz</td><td>6.2%</td><td>28.7%</td></tr>
+              <tr><td>305 kHz</td><td>7.4%</td><td>30.9%</td></tr>
+              <tr><td>325 kHz</td><td>9.3%</td><td>35.9%</td></tr>
+            </tbody>
+          </table>
+          <div class="cap"><b>CHCH vs. 300 K wall at p<sub>0</sub> = 1000 kPa.</b> A 6–9% change in N-factor becomes a 29–36% change in disturbance amplitude, because amplitude grows exponentially with N.</div>
+        </div>
+        <figure class="fig"><a class="frame zoom" href="img/hs_stanton.webp"><img src="img/hs_stanton.webp" width="797" height="621" loading="lazy" alt="Measured Stanton number along the cone at four unit Reynolds numbers"></a><figcaption><b>Measured Stanton number</b> along the cone at four unit Reynolds numbers (4.8–11.5 × 10<sup>6</sup>/m).</figcaption></figure>
+      </div>
+      <p class="credit">Model photo, model drawing, and infrared data: experimental collaborators at the University of Notre Dame.</p>
+      <p><span class="pubref">AIAA AVIATION 2024</span><span class="pubref">AIAA SciTech 2026</span></p>
+    </div>
+
+    <div class="subproj" id="hyp-forcing">
+      <h3 class="ph"><span class="num">03</span>Random inflow forcing in reacting, high-enthalpy flow</h3>
+      <div class="when">Postdoc · UCF · 2026</div>
+      <p>Real flight and wind-tunnel disturbances are broadband, not a single clean wave. To mimic natural transition, I added random density perturbations to the inflow of a high-enthalpy flow over a cone, following the approach of Hader and Fasel (2018), with five-species air in thermochemical nonequilibrium. The steady base flow uses the T5 shot 2990 conditions (U<sub>∞</sub> = 3,809 m/s, M<sub>∞</sub> = 5.13, T<sub>∞</sub> = 1,355 K); forcing starts at x = 0.15 m, with AUSM+ fluxes, MUSCL reconstruction, and implicit DPLR time stepping at a 1 ns physical step.</p>
+      <figure class="fig"><a class="frame zoom" href="img/rf_pressure_zoom.webp"><img src="img/rf_pressure_zoom.webp" width="1400" height="689" loading="lazy" alt="Zoomed pressure perturbation field showing alternating wave packets in the boundary layer"></a><figcaption><b>Pressure perturbations inside the boundary layer.</b> The regular, rope-like packets that grow out of the random forcing are the signature of the second-mode instability.</figcaption></figure>
+      <div class="pair">
+        <figure class="fig"><a class="frame zoom" href="img/rf_n2.webp"><img src="img/rf_n2.webp" width="1400" height="822" loading="lazy" alt="N2 mass-fraction perturbation field along the cone at two times"></a><figcaption><b>N<sub>2</sub> perturbation field</b> along the cone at t = 0.6 and 1.0 ms: chemistry responds to the instability too.</figcaption></figure>
+        <figure class="fig"><a class="frame zoom" href="img/rf_psd.webp"><img src="img/rf_psd.webp" width="1071" height="629" loading="lazy" alt="Pressure power spectral density compared with Hameed et al."></a><figcaption><b>Pressure spectrum</b> at y = 0.6 mm against Hameed et al. A clear high-frequency bump marks the second mode; the extra low-frequency energy likely comes from the broadband forcing and is being investigated.</figcaption></figure>
+      </div>
+      <p style="margin-top:12px"><span class="pubref">AIAA SciTech 2027 (to be presented)</span></p>
+    </div>
+
+    <div class="subproj" id="hyp-npse">
+      <h3 class="ph"><span class="num">04</span>Nonlinear stability of high-enthalpy boundary layers</h3>
+      <p>Linear theory says when waves start to grow, but not what happens once they are large. With nonlinear parabolized stability equations (NPSE), I evolved six primary modes, three near 1.8 MHz and three near 2.1 MHz, each with three harmonics and the mean-flow distortion. Disturbances reached about 10% amplitude and the mean-flow distortion grew threefold. Re-running linear PSE on the distorted mean flow shifted the unstable frequencies 100–150 kHz lower.</p>
+      <div class="pair">
+        <figure class="fig"><a class="frame zoom" href="img/npse_rms.webp"><img src="img/npse_rms.webp" width="792" height="612" loading="lazy" alt="RMS temperature amplitudes of primary modes, harmonics and mean-flow distortion along the cone"></a><figcaption><b>NPSE amplitudes</b> of the primary modes, their harmonics, and the mean-flow distortion (MFD) along the cone.</figcaption></figure>
+        <figure class="fig"><a class="frame zoom" href="img/npse_lpse.webp"><img src="img/npse_lpse.webp" width="792" height="612" loading="lazy" alt="N-factor curves from three linear PSE runs on original and perturbed basic states"></a><figcaption><b>Linear PSE on three basic states:</b> original (solid), first perturbed (dashed), second perturbed (dotted).</figcaption></figure>
+      </div>
+      <p style="margin-top:12px"><span class="pubref">AIAA SciTech 2025</span></p>
+    </div>
+
+    <div class="subproj" id="hyp-ml">
+      <h3 class="ph"><span class="num">05</span>Deep learning to predict the N-factor</h3>
+      <p>The standard e<sup>N</sup> method predicts transition by running stability analysis over many frequencies and taking the envelope of the growth curves, the critical N-factor. That is accurate but slow, and it has to be repeated for every new wall temperature. I built a 1D convolutional neural network that reads a few physical quantities from the CFD basic state and returns the critical N-factor at every station along the cone, so a new wall-temperature case needs only the CFD solution.</p>
+      <figure class="fig"><a class="frame zoom" href="img/ml_flow.webp"><img src="img/ml_flow.webp" width="2000" height="586" loading="lazy" alt="Workflow: the CFD basic state feeds both the conventional route (LPSE frequency sweep to the critical N-factor envelope) and the data-driven route (feature extraction, patching and scaling, 1D-CNN surrogate, predicted envelope); the LPSE envelope gives the training labels and the comparison by MSE and R squared."></a><figcaption><b>Two routes from the same CFD solution.</b> Top: the conventional e<sup>N</sup> route, a linear PSE frequency sweep that gives the critical N-factor envelope N<sub>LPSE</sub>(x). Bottom: the data-driven route. The LPSE envelopes are the training labels, and the two outputs are compared by mean squared error and R<sup>2</sup>.</figcaption></figure>
+
+      <h4>Method</h4>
+      <ol class="steps">
+        <li><b>Basic state</b>Laminar Navier–Stokes solutions for the Mach 6 cone, one for each wall temperature T<sub>w</sub>.</li>
+        <li><b>Training labels</b>Linear PSE with the JoKHeR code, swept over frequencies. The envelope of the N-factor curves gives the target N<sub>LPSE</sub>(x).</li>
+        <li><b>Physics-based features</b>Five quantities at each of 501 streamwise stations: position x, wall temperature T<sub>w</sub>, the peak wall-normal density gradient max|∂ρ/∂y|, boundary-layer thickness δ, and the local Reynolds number Re<sub>δ</sub>. They describe the boundary-layer shape and scale that control second-mode growth, instead of feeding the network raw flow fields.</li>
+        <li><b>Patching and scaling</b>The 501-station profiles are cut into overlapping windows of 64 stations with a stride of 32, and every feature is normalized. This turns each CFD case into many training samples.</li>
+        <li><b>1D-CNN surrogate</b>Four Conv1D layers with kernel sizes 5, 5, 3 and 1 and 64, 64, 128 and 1 filters, ReLU activations, and a linear output. A 64 × 5 input window maps to a 64 × 1 output: the critical N-factor at every station in the window.</li>
+        <li><b>Evaluation</b>Predicted envelopes N<sub>CNN</sub>(x) are compared with LPSE by MSE and R<sup>2</sup>. The model is trained on isothermal walls from 275 to 335 K and tested on wall temperatures it has not seen.</li>
+      </ol>
+
+      <figure class="fig" style="margin:18px auto 0;max-width:720px"><a class="frame zoom" href="img/ml_arch.webp"><img src="img/ml_arch.webp" width="1600" height="873" loading="lazy" alt="Network diagram: a 64 by 5 input patch passes through Conv1D layers of 64, 64 and 128 filters with ReLU and a final 1-filter linear Conv1D giving 64 by 1 outputs."></a><figcaption><b>Network architecture.</b> Because every layer is convolutional, the network makes one prediction per station and works on a window anywhere along the cone. The small kernels let each prediction depend on the local boundary-layer state, like the stability analysis it replaces.</figcaption></figure>
+
+      <div class="pair">
+        <figure class="fig"><a class="frame zoom" href="img/ml_315.webp"><img src="img/ml_315.webp" width="848" height="541" loading="lazy" alt="Actual and predicted N-factor for a 315 K wall"></a><figcaption><b>315 K wall</b> (inside the training range): prediction (dashed) vs. stability analysis (solid).</figcaption></figure>
+        <figure class="fig"><a class="frame zoom" href="img/ml_250.webp"><img src="img/ml_250.webp" width="848" height="541" loading="lazy" alt="Actual and predicted N-factor for a 250 K wall"></a><figcaption><b>250 K wall</b> (outside the training range): the model still tracks the curve.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="subproj" id="hyp-theory">
+      <h3 class="ph"><span class="num">06</span>Why is Mack's first mode oblique?</h3>
+      <p>In a flat, two-dimensional boundary layer, the most unstable first-mode wave still travels at an angle. Starting from the linearized Navier–Stokes and vorticity equations, I related the spanwise and streamwise vorticity of an oblique wave and used mean-flow Lagrangian invariants at the generalized inflection point to predict the wave angle analytically.</p>
+      <div class="tablecard" style="max-width:640px">
+        <table class="mini">
+          <thead><tr><th>Wave angle</th><th>Mach 2</th><th>Mach 3</th><th>Mach 4</th><th>Mach 5</th><th>Mach 6</th></tr></thead>
+          <tbody>
+            <tr><td>Predicted</td><td>0.543</td><td>0.834</td><td>0.777</td><td>0.692</td><td>0.773</td></tr>
+            <tr><td>Actual</td><td>1.07</td><td>0.778</td><td>0.783</td><td>0.863</td><td>0.785</td></tr>
+          </tbody>
+        </table>
+        <div class="cap">The prediction is within 2% at Mach 4 and Mach 6 and within 7% at Mach 3. It is weaker at Mach 2 and Mach 5, which shows where the leading-order balance needs refining.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="projects">
+  <h2>Research &amp; Projects</h2>
+  <div class="grid">
+    <article class="card">
+      <a class="thumb cover zoom" href="img/tgv_vorticity_panels.webp"><img src="img/tgv_vorticity_panels.webp" style="object-position:50% 30%" loading="lazy" alt="Vorticity iso-surfaces of the Taylor–Green vortex"></a>
+      <div class="meta">Postdoc · University of Central Florida</div>
+      <h3>GPU-accelerated solver for high-temperature reacting flows</h3>
+      <p>Ported a compressible CFD solver (Fortran) to NVIDIA A100 GPUs with OpenACC, added a device thermochemistry library for thermochemical nonequilibrium, and built automated CPU vs. GPU regression tests. <a href="#gpu">Details and figures ↑</a></p>
+      <div class="result"><b>Result:</b> 3.7× faster on one GPU than a 32-core CPU node on the 3D Taylor–Green vortex; matches the CPU to round-off on Sod shock tube, shear layer, reacting shock tube, and Taylor–Green cases.</div>
+      <div class="tags"><span class="tag">OpenACC</span><span class="tag">CUDA PETSc</span><span class="tag">Fortran</span><span class="tag">A100</span></div>
+    </article>
+    <article class="card">
+      <a class="thumb zoom" href="img/ff_sphere_mach5.webp"><img src="img/ff_sphere_mach5.webp" loading="lazy" alt="Mach number contours around a sphere at Mach 5"></a>
+      <div class="meta">Independent project · CUDA Fortran</div>
+      <h3>Fasflow: a perfect-gas CFD solver built from scratch</h3>
+      <p>Wrote a new finite-volume solver for Euler and Navier–Stokes flows on curvilinear and multi-block grids, with six flux schemes, explicit and implicit (DPLR, GMRES) time stepping, MPI parallelism and a discrete adjoint. <a href="#fasflow">Details and figures ↑</a></p>
+      <div class="result"><b>Result:</b> 494 regression checks and 204 MPI checks pass; MPI runs are bit-identical to serial. Adjoint gradients match finite differences to about 10<sup>−6</sup> and, with the exact automatic-differentiation Jacobian, a complex-step solve to 3×10<sup>−14</sup>; wall temperature recovered from 10 noisy probes to 3.1% rms.</div>
+      <div class="tags"><span class="tag">CUDA Fortran</span><span class="tag">MPI</span><span class="tag">Adjoint</span></div>
+    </article>
+    <article class="card">
+      <div class="meta">Postdoc · performance engineering</div>
+      <h3>Profiling and optimizing an implicit GPU solve</h3>
+      <p>Profiled the implicit solver on the GPU, measured CPU–GPU data traffic, moved sparse-matrix assembly to a GPU-friendly coordinate format, and benchmarked preconditioners.</p>
+      <div class="result"><b>Result:</b> found assembly took ~98% of solve time but ~5% of the flops; Jacobi preconditioning ran ~9× faster than ASM+ILU on the GPU.</div>
+      <div class="tags"><span class="tag">GPU profiling</span><span class="tag">PETSc</span><span class="tag">Krylov solvers</span></div>
+    </article>
+    <article class="card">
+      <a class="thumb zoom" href="img/hs_ir.webp"><img src="img/hs_ir.webp" loading="lazy" alt="Infrared heat flux and Stanton number maps on the patterned cone"></a>
+      <div class="meta">Ph.D. · University of Delaware</div>
+      <h3>Controlling hypersonic instabilities with wall heating and cooling</h3>
+      <p>Ran Mach 6 CFD (US3D) and stability analysis (LST, LPSE) of cones and flared cones, and designed patterned surface heating and cooling to damp second-mode instabilities. <a href="#hyp-wall">Details and figures ↑</a></p>
+      <div class="result"><b>Result:</b> patterns that reduced disturbance growth, validated against infrared thermography and wind-tunnel data; published in AIAA conferences and the <i>AIAA Journal</i>.</div>
+      <div class="tags"><span class="tag">US3D</span><span class="tag">LST / LPSE</span><span class="tag">Validation</span></div>
+    </article>
+    <article class="card">
+      <a class="thumb zoom" href="img/ml_arch.webp"><img src="img/ml_arch.webp" loading="lazy" alt="1D convolutional network architecture for N-factor prediction"></a>
+      <div class="meta">Ph.D. · machine learning</div>
+      <h3>Neural-network surrogate for transition prediction</h3>
+      <p>Trained a convolutional neural network on CFD data to predict where laminar–turbulent transition starts, replacing slower stability calculations. <a href="#hyp-ml">Details and figures ↑</a></p>
+      <div class="result"><b>Result:</b> transition-location predictions in a fraction of a second once trained, the same surrogate idea used in digital twins.</div>
+      <div class="tags"><span class="tag">PyTorch</span><span class="tag">TensorFlow</span><span class="tag">CNN</span></div>
+    </article>
+    <article class="card">
+      <a class="thumb cover zoom" href="img/rf_pressure_zoom.webp"><img src="img/rf_pressure_zoom.webp" loading="lazy" alt="Second-mode wave packets in the pressure perturbation field"></a>
+      <div class="meta">Postdoc · University of Central Florida</div>
+      <h3>Random inflow forcing in reacting hypersonic flow</h3>
+      <p>Added random density perturbations to the inflow of a Mach 5, high-enthalpy, thermochemical-nonequilibrium flow over a cone to study how natural transition starts. <a href="#hyp-forcing">Details and figures ↑</a></p>
+      <div class="result"><b>Result:</b> second-mode wave packets grow out of broadband forcing, with a clear high-frequency bump in the pressure spectrum; to be presented at AIAA SciTech 2027.</div>
+      <div class="tags"><span class="tag">Nonequilibrium</span><span class="tag">Implicit DPLR</span><span class="tag">Spectral analysis</span></div>
+    </article>
+    <article class="card">
+      <div class="meta">Thermal management</div>
+      <h3>Two-phase conjugate heat transfer in coated helical channels</h3>
+      <p>Simulated transient liquid-nitrogen chill-down with boiling, coupled with heat conduction through the channel wall and coating, for polyurethane, carbon nanotube, and graphene coatings.</p>
+      <div class="result"><b>Result:</b> compared cooling time and pressure drop, validated against experiments; the carbon nanotube coating cooled fastest.</div>
+      <div class="tags"><span class="tag">ANSYS Fluent</span><span class="tag">COMSOL</span><span class="tag">Boiling</span></div>
+    </article>
+    <article class="card">
+      <div class="meta">Thermal management</div>
+      <h3>Jet impingement cooling of electric machines</h3>
+      <p>CFD study of automatic transmission fluid jets impinging on electric-machine surfaces to find heat transfer coefficients for motor thermal management.</p>
+      <div class="result"><b>Result:</b> heat transfer coefficients for oil-jet cooling design.</div>
+      <div class="tags"><span class="tag">ANSYS Fluent</span><span class="tag">Liquid cooling</span></div>
+    </article>
+    <article class="card">
+      <div class="meta">Thermal management</div>
+      <h3>Electrothermal model of battery pack cooling</h3>
+      <p>Built a coupled thermal–electrical battery pack model: cooling region, patterned cells, modules, electrical circuit, meshed interfaces, and solver setup.</p>
+      <div class="result"><b>Result:</b> battery temperature distribution used to evaluate the cooling design.</div>
+      <div class="tags"><span class="tag">STAR-CCM+</span><span class="tag">Battery</span></div>
+    </article>
+    <article class="card" id="engine">
+      <a class="thumb cover zoom" href="img/engine_rig.webp"><img src="img/engine_rig.webp" loading="lazy" alt="Instrumented spark-ignition engine on the test bed"></a>
+      <div class="meta">Engine Research Laboratory · IIT Kanpur</div>
+      <h3>Engine test cell and emissions testing</h3>
+      <p>Designed, built, and commissioned a spark-ignition engine test cell with dynamometer, fuel system, in-cylinder pressure sensor, crank-angle encoder, and thermocouples; ran test campaigns on methanol–gasoline blends.</p>
+      <div class="result"><b>Result:</b> measured performance and gaseous and particulate emissions (FTIR, EEPS) and identified M15 as the best blend.</div>
+      <div class="tags"><span class="tag">LabVIEW / NI-DAQ</span><span class="tag">AVL IndiCom</span><span class="tag">FTIR · EEPS</span></div>
+    </article>
+  </div>
+</section>
+
+<section class="block" id="experience">
+  <h2>Experience</h2>
+  <div class="tl">
+    <div class="job">
+      <h3>Postdoctoral Researcher</h3><div class="when">Jan 2026 – present</div>
+      <div class="org">University of Central Florida · Orlando, FL</div>
+      <ul>
+        <li>GPU-accelerated compressible CFD for high-temperature, reacting flows (3.7× faster than a 32-core CPU node on the 3D Taylor–Green vortex).</li>
+        <li>Implicit integrator with CUDA PETSc, GPU Jacobian with COO assembly, GPU profiling, and preconditioner studies.</li>
+        <li>Random forcing method for inflow disturbances in reacting hypersonic flows (AIAA SciTech 2027).</li>
+        <li>Developing Fasflow, a new CUDA Fortran perfect-gas CFD solver with implicit time stepping, multi-GPU MPI and a discrete adjoint.</li>
+        <li>Made Fasflow differentiable with automatic differentiation: exact Jacobians, adjoint gradients verified to round-off, shape gradients, and wall-temperature recovery from sparse probes; journal paper in preparation.</li>
+      </ul>
+    </div>
+    <div class="job">
+      <h3>Graduate Research Assistant, Doctoral Research</h3><div class="when">Feb 2022 – Nov 2025</div>
+      <div class="org">University of Delaware · Newark, DE</div>
+      <ul>
+        <li>Mach 6 CFD and stability analysis of wall-temperature and high-enthalpy effects.</li>
+        <li>Validation against infrared thermography and wind-tunnel data from experimental groups.</li>
+        <li>Neural-network surrogate for transition prediction; mentored 7 students; TA for graduate Aerodynamics.</li>
+      </ul>
+    </div>
+    <div class="job">
+      <h3>Project Associate / M.Tech Researcher</h3><div class="when">2018 – May 2021</div>
+      <div class="org">Engine Research Laboratory, IIT Kanpur · Kanpur, India</div>
+      <ul>
+        <li>Built and ran an instrumented engine test cell; combustion and emissions testing.</li>
+        <li>Trained in combustion modeling with CONVERGE CFD and GT-SUITE; co-authored two Springer book chapters.</li>
+        <li>TA for Heat Transfer Laboratory and Manufacturing Processes.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="publications">
+  <h2>Publications</h2>
+  <div class="pubs">
+    <div class="filters" role="group" aria-label="Filter publications">
+      <button type="button" data-f="all" aria-pressed="true">All (13)</button>
+      <button type="button" data-f="journal" aria-pressed="false">Journal</button>
+      <button type="button" data-f="conf" aria-pressed="false">Conference</button>
+      <button type="button" data-f="chapter" aria-pressed="false">Book chapter</button>
+    </div>
+    <ol class="publist" id="publist">
+      <li data-k="conf"><span class="me">Kafle, S.</span>, Graziose, K., Harzenski, S., Kuehl, J., Juliano, T.J. (2026). How Streamwise Thermal Gradients Influence Mack's Second Mode. <span class="venue">AIAA SciTech 2026 Forum</span>, 1931.<span class="kind">Conference</span></li>
+      <li data-k="conf"><span class="me">Kafle, S.</span>, Kinnard, T., Juliano, T.J., Kuehl, J. (2024). Patterned Heating and Cooling for Second-Mode Control: Numerical–Experimental Comparison. <span class="venue">AIAA AVIATION 2024 Forum</span>, 4196.<span class="kind">Conference</span></li>
+      <li data-k="journal">Graziose, K., <span class="me">Kafle, S.</span>, Kuehl, J.J. (2026). Nonlinear and Angle of Attack Effects in High-Enthalpy Hypersonic Boundary Layers. <span class="venue">AIAA Journal</span>. <a href="https://doi.org/10.2514/1.J066482" target="_blank" rel="noopener">doi:10.2514/1.J066482</a><span class="kind">Journal</span></li>
+      <li data-k="journal">Wartemann, V., Kuehl, J., Liang, T., <span class="me">Kafle, S.</span>, et al. (2026). Stability Analysis for High-Enthalpy Cone Experiments in HELM and HIEST Facilities. <span class="venue">AIAA Journal</span>, 64(6), 3024–3039.<span class="kind">Journal</span></li>
+      <li data-k="journal">Liang, T., <span class="me">Kafle, S.</span>, Khan, A.A., Paredes, P., Kuehl, J. (2022). On the Inviscid Energetics of Mack's First Mode Instability. <span class="venue">Theoretical and Computational Fluid Dynamics</span>, 1–15.<span class="kind">Journal</span></li>
+      <li data-k="conf"><span class="me">Kafle, S.</span>, Banerjee, S., Jo, S.M. (2027). Random Forcing of Inflow Disturbances in Reactive Thermal Non-equilibrium Hypersonic Flows. <span class="venue">AIAA SciTech 2027 Forum</span> (to be presented).<span class="kind">Conference</span></li>
+      <li data-k="conf">Banerjee, S., <span class="me">Kafle, S.</span>, Zaki, T., Jo, S.M. (2026). Simulations of Unstable, Thermochemical Non-Equilibrium, Hypersonic Boundary Layers. <span class="venue">APS presentation</span>.<span class="kind">Conference</span></li>
+      <li data-k="conf">Kinnard, T., Capece, G., Juliano, T.J., <span class="me">Kafle, S.</span>, Graziose, K., Kuehl, J. (2025). Effects of Streamwise Thermal Gradients on Second-Mode Instability. <span class="venue">AIAA AVIATION 2025 Forum</span>, 3535.<span class="kind">Conference</span></li>
+      <li data-k="conf"><span class="me">Kafle, S.</span>, Kuehl, J.J. (2025). Nonlinear Stability Analysis of High-Enthalpy Hypersonic Boundary Layers. <span class="venue">AIAA SciTech 2025 Forum</span>, 0078.<span class="kind">Conference</span></li>
+      <li data-k="conf">Bilto, M., Liang, T., <span class="me">Kafle, S.</span>, Kuehl, J. (2025). Numerical Investigation of Wall Temperature Effects on Hypersonic Modal Flow Instabilities in Double Cone and Cone-Cylinder Flare Separation Bubble. <span class="venue">AIAA SciTech 2025 Forum</span>.<span class="kind">Conference</span></li>
+      <li data-k="conf">Wartemann, V., et al. (incl. <span class="me">Kafle, S.</span>) (2024). High Enthalpy Effects on Hypersonic Boundary Layer Transition. <span class="venue">AIAA SciTech 2024 Forum</span>, 2024-0288.<span class="kind">Conference</span></li>
+      <li data-k="chapter"><span class="me">Kafle, S.</span>, Valera, H., Agarwal, A.K. (2021). Evolution of Catalytic Converters for Spark Ignition Engines. In <span class="venue">Novel Internal Combustion Engine Technologies</span>, Springer, 175–196.<span class="kind">Book chapter</span></li>
+      <li data-k="chapter"><span class="me">Kafle, S.</span>, Kalwar, A., Valera, H., Agarwal, A.K. (2021). Compressed Natural Gas Utilization in Dual-Fuel Internal Combustion Engines. In <span class="venue">Advanced Combustion for Sustainable Transport</span>, Springer, 273–296.<span class="kind">Book chapter</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" id="skills">
+  <h2>Skills</h2>
+  <div class="skills">
+    <div><h3>CFD &amp; simulation</h3><div class="tags"><span class="tag">ANSYS Fluent</span><span class="tag">STAR-CCM+</span><span class="tag">COMSOL</span><span class="tag">ANSYS CFX</span><span class="tag">US3D</span><span class="tag">CONVERGE</span><span class="tag">ANSYS Mechanical</span></div></div>
+    <div><h3>HPC &amp; GPU</h3><div class="tags"><span class="tag">OpenACC</span><span class="tag">CUDA Fortran</span><span class="tag">CUDA PETSc</span><span class="tag">nvfortran / NVHPC</span><span class="tag">MPI</span><span class="tag">Slurm</span><span class="tag">Linux</span><span class="tag">NVIDIA A100/H100</span></div></div>
+    <div><h3>Programming &amp; ML</h3><div class="tags"><span class="tag">Python</span><span class="tag">Fortran</span><span class="tag">C++</span><span class="tag">MATLAB</span><span class="tag">PyTorch</span><span class="tag">TensorFlow</span><span class="tag">scikit-learn</span></div></div>
+    <div><h3>Numerical methods</h3><div class="tags"><span class="tag">Finite volume</span><span class="tag">RK time integration</span><span class="tag">Implicit solvers</span><span class="tag">Preconditioning</span><span class="tag">Adjoint methods</span><span class="tag">Automatic differentiation</span><span class="tag">LST / PSE</span><span class="tag">Verification &amp; validation</span></div></div>
+    <div><h3>CAD &amp; meshing</h3><div class="tags"><span class="tag">SolidWorks</span><span class="tag">Pointwise</span><span class="tag">SpaceClaim</span><span class="tag">AutoCAD</span></div></div>
+    <div><h3>Experiments</h3><div class="tags"><span class="tag">LabVIEW / NI-DAQ</span><span class="tag">Dynamometer</span><span class="tag">FTIR · EEPS</span><span class="tag">Sensor calibration</span></div></div>
+  </div>
+</section>
+
+<section class="block" id="education">
+  <h2>Education</h2>
+  <div class="edu">
+    <div><span><b>Ph.D., Mechanical Engineering</b> · University of Delaware</span><span class="yr">2025</span></div>
+    <div><span><b>M.Tech, Mechanical Engineering</b> · Indian Institute of Technology Kanpur</span><span class="yr">2020</span></div>
+    <div><span><b>B.E., Mechanical Engineering</b> · TKM College of Engineering (Gold Medal, Rank 1)</span><span class="yr">2017</span></div>
+  </div>
+</section>
+
+<footer>
+  <span>Sulav Kafle, Ph.D. · Orlando, FL · open to relocation</span>
+  <span><a href="https://sulavkafle32.github.io" target="_blank" rel="noopener">sulavkafle32.github.io</a> · <a href="https://www.linkedin.com/in/sulavkafle/" target="_blank" rel="noopener">linkedin.com/in/sulavkafle</a> · <a href="https://github.com/sulavkafle32" target="_blank" rel="noopener">github.com/sulavkafle32</a></span>
+</footer>
+
+</div>
+
+<dialog id="lb" aria-label="Enlarged figure"><button class="btn" type="button" id="lb-close">Close</button><img id="lb-img" alt=""></dialog>
+
+<script>
+(function(){
+  // Instability wave: carrier wave with exponentially growing envelope, then nonlinear saturation.
+  var x0=30,x1=405,y0=100,pts=[],top=[],bot=[];
+  for(var i=0;i<=400;i++){
+    var t=i/400, x=x0+(x1-x0)*t;
+    var A=4+70*(1-Math.exp(-Math.pow(t/0.62,4)))*Math.min(1,Math.exp(3.2*(t-0.62))+0.02);
+    A=Math.min(A,72);
+    var y=y0-A*Math.sin(2*Math.PI*14*t);
+    pts.push((i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1));
+    top.push((i?'L':'M')+x.toFixed(1)+' '+(y0-A).toFixed(1));
+    bot.push((i?'L':'M')+x.toFixed(1)+' '+(y0+A).toFixed(1));
+  }
+  document.getElementById('wave-path').setAttribute('d',pts.join(' '));
+  document.getElementById('env-top').setAttribute('d',top.join(' '));
+  document.getElementById('env-bot').setAttribute('d',bot.join(' '));
+
+  // Copy email
+  var btn=document.getElementById('copy-email');
+  btn.addEventListener('click',function(){
+    var txt=document.getElementById('email-text').textContent;
+    var done=function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy';},1600);};
+    try{
+      navigator.clipboard.writeText(txt).then(done,function(){selectEmail();});
+    }catch(e){selectEmail();}
+  });
+  function selectEmail(){
+    var r=document.createRange();r.selectNodeContents(document.getElementById('email-text'));
+    var s=window.getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected — press Ctrl/Cmd+C';
+  }
+
+  // Publication filters
+  var bs=document.querySelectorAll('.filters button'), items=document.querySelectorAll('#publist li');
+  bs.forEach(function(b){b.addEventListener('click',function(){
+    var f=b.getAttribute('data-f');
+    bs.forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false');});
+    items.forEach(function(li){li.hidden=!(f==='all'||li.getAttribute('data-k')===f);});
+  });});
+
+  // Respect reduced motion for the animations
+  try{
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      document.querySelectorAll('video.anim').forEach(function(v){v.removeAttribute('autoplay');v.pause();v.setAttribute('controls','');});
+    }
+  }catch(e){}
+
+  // Figure lightbox (falls back to opening the image if dialogs are unsupported)
+  var lb=document.getElementById('lb'), lbImg=document.getElementById('lb-img');
+  document.querySelectorAll('a.zoom').forEach(function(a){
+    a.addEventListener('click',function(ev){
+      if(!lb || typeof lb.showModal!=='function') return;
+      ev.preventDefault();
+      var img=a.querySelector('img');
+      lbImg.src=a.getAttribute('href'); lbImg.alt=img?img.alt:'';
+      try{lb.showModal();}catch(e){window.open(a.href,'_blank');}
+    });
+  });
+  document.getElementById('lb-close').addEventListener('click',function(){lb.close();});
+  lb.addEventListener('click',function(e){if(e.target===lb)lb.close();});
+})();
+</script>
+</body>
+</html>
