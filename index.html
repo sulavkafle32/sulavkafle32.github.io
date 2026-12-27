@@ -451,7 +451,7 @@ footer{border-top:none}
       <li><b>Real geometries</b>Body-fitted curvilinear grids (built-in sphere-cone or Plot3D input), multi-block Plot3D and CGNS input, and inflow, outflow, far-field, wall, blowing-wall, radiative-equilibrium-wall and axis boundary conditions.</li>
       <li><b>Explicit and implicit</b>Explicit RK4, an implicit DPLR line-relaxation solver, and GMRES preconditioned with DPLR for fast steady-state convergence.</li>
       <li><b>Multi-GPU by design</b>MPI domain decomposition with two-layer halos. Results are bit-for-bit identical to a serial run on any number of ranks, so parallel runs never change the answer.</li>
-      <li><b>Discrete adjoint</b>Gradients of wall forces with respect to freestream velocity, pressure, density and wall temperature, from one adjoint solve. The Jacobian is now exact, built with automatic differentiation.</li>
+      <li><b>Discrete adjoint</b>Gradients of wall forces with respect to freestream velocity, pressure, density and wall temperature, from one adjoint solve. The Jacobian is now exact, built with automatic differentiation (see recent results below).</li>
     </ol>
 
     <h4>Verification</h4>
@@ -479,6 +479,42 @@ footer{border-top:none}
       <figure class="fig wide">
         <a class="frame zoom" href="img/ff_tgv_roe_lm.webp"><img src="img/ff_tgv_roe_lm.webp" width="1690" height="624" loading="lazy" alt="Taylor-Green vortex dissipation rate and kinetic energy versus time with low-Mach Roe on 32, 64 and 128 cubed grids, with the spectral DNS peak marked."></a>
         <figcaption><b>Taylor–Green vortex, Re = 1600, Mach 0.1, low-Mach Roe.</b> With grid refinement the dissipation peak moves toward the spectral DNS value (0.0127 at t ≈ 9): 0.0132 at t = 4.8 on 32³, 0.0116 at t = 5.4 on 64³, and 0.0128 at t = 8.3 on 128³.</figcaption>
+      </figure>
+    </div>
+
+    <h4>Recent results · December 2026</h4>
+    <div class="kpis" role="list">
+      <div class="kpi" role="listitem"><div class="n">3×10<sup>−14</sup></div><div class="l">largest difference between adjoint gradients and a complex-step solve of the full converged flow</div></div>
+      <div class="kpi" role="listitem"><div class="n">8.8×10<sup>−14</sup></div><div class="l">shape gradients for six wall bumps vs. the complex-step solve</div></div>
+      <div class="kpi" role="listitem"><div class="n">5×</div><div class="l">fewer residual evaluations for the exact Jacobian with a 5-component dual number (25 instead of 125 in 2D)</div></div>
+      <div class="kpi" role="listitem"><div class="n">3.1%</div><div class="l">rms error of a wall-temperature profile recovered from 10 noisy wall probes</div></div>
+    </div>
+
+    <ol class="steps">
+      <li><b>Exact Jacobian by automatic differentiation</b>Forward-mode dual numbers run through the same residual kernels, so the flux Jacobian is exact rather than a finite-difference estimate. It matches complex-step derivatives to 3×10<sup>−14</sup> or better for every flux scheme, boundary condition and dimension. A 5-component dual gives the same Jacobian bit for bit with five times fewer residual evaluations, and assembles 1.3–1.5× faster on the CPU.</li>
+      <li><b>Adjoint verified to round-off</b>Adjoint gradients of wall force and wall heat flux agree with a complex-step solve of the whole converged flow to 1.7×10<sup>−15</sup>–3.4×10<sup>−14</sup>, instead of the 10<sup>−8</sup>–10<sup>−6</sup> that finite differences allow.</li>
+      <li><b>Exact Newton–Krylov products</b>The implicit DPLR-preconditioned GMRES solver can use the exact dual-number Jacobian–vector product. Finite-difference products differ from it by 1.7×10<sup>−4</sup> on average and up to 10<sup>−2</sup>; on the viscous cone the exact product converges in 81 steps instead of 86.</li>
+      <li><b>Inverse problem: wall temperature from sparse probes</b>Recovered the temperature on all 60 wall faces of a Mach 6 hot-wall sphere-cone, together with the freestream velocity and pressure, from heat-flux and pressure data at 10 wall probes with 3% and 1% noise. The rms error is 3.1% of the mean wall temperature, and it falls from 0.37 to 0.032 as the probes go from 4 to 60. The per-face gradients match a complex-step solve to 1.2×10<sup>−12</sup>.</li>
+      <li><b>Shape gradients</b>Gradients with respect to nose radius, cone half-angle and body length match the complex-step solve to 3×10<sup>−16</sup>–1.1×10<sup>−14</sup>. Hicks–Henne bumps deform the wall of any 2D grid, including grids read from Plot3D files, and the same grid gives bit-identical gradients whether it is generated or read from a file.</li>
+      <li><b>Single vs. double precision</b>An FP32 build differs from FP64 by at most 9×10<sup>−6</sup> (Sod) and reaches its round-off plateau on the implicit Mach 5 sphere in 53 steps (FP64: 54), with the shock standoff the same to six digits. FP32 MPI runs are also bit-identical to serial.</li>
+    </ol>
+
+    <div class="gallery" style="margin-top:18px">
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/ff_ad_accuracy.webp"><img src="img/ff_ad_accuracy.webp" width="1407" height="519" loading="lazy" alt="Relative differences on a log scale: finite differences of converged runs around 1e-6 to 1e-8, while dual-number kernels, Jacobian products, parameter derivatives, Jacobian duality and adjoint versus complex-step solve all lie near 1e-14 to 1e-16."></a>
+        <figcaption><b>How exact are the derivatives?</b> Finite differences of converged runs agree only to 10<sup>−8</sup>–10<sup>−6</sup>. The dual-number kernels, the exact Jacobian and the end-to-end adjoint agree with complex-step references to near machine precision (grey band).</figcaption>
+      </figure>
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/ff_adjoint_cone.webp"><img src="img/ff_adjoint_cone.webp" width="1537" height="479" loading="lazy" alt="Mach number, temperature and adjoint energy component for the wall heat flux around a Mach 3 cold-wall sphere-cone."></a>
+        <figcaption><b>Adjoint of the wall heat flux, Mach 3 cold-wall sphere-cone</b> (Navier–Stokes, 80 × 60). Mach number, temperature, and the energy component of the adjoint. The adjoint shows where flow changes affect the heat load: the stagnation region, the shock and the wall layer downstream.</figcaption>
+      </figure>
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/ff_inverse_setup.webp"><img src="img/ff_inverse_setup.webp" width="1221" height="487" loading="lazy" alt="Temperature field around a Mach 6 sphere-cone with probe faces marked, and the true wall temperature, heat flux and pressure along the wall."></a>
+        <figcaption><b>Inverse problem set-up.</b> Mach 6 hot-wall sphere-cone (60 × 90 cells, 60 wall faces) with probe faces marked, and the true wall temperature with the resulting wall heat flux and pressure.</figcaption>
+      </figure>
+      <figure class="fig wide">
+        <a class="frame zoom" href="img/ff_inverse_baseline.webp"><img src="img/ff_inverse_baseline.webp" width="1541" height="463" loading="lazy" alt="Recovered versus true wall temperature, heat-flux fit through the probe data, and L-BFGS convergence history."></a>
+        <figcaption><b>Wall temperature recovered from 10 probes.</b> (a) Recovered and true wall temperature, (b) the recovered heat flux passing through the noisy probe data, and (c) convergence of the adjoint-driven L-BFGS optimisation.</figcaption>
       </figure>
     </div>
 
