@@ -323,7 +323,7 @@ footer{border-top:none}
 </header>
 
 <div class="stats" role="list">
-  <div class="stat" role="listitem"><div class="n">3.7<em>×</em></div><div class="l">one A100 GPU vs. a 32-core CPU node, 3D Taylor–Green vortex (250k cells)</div></div>
+  <div class="stat" role="listitem"><div class="n">5–8<em>×</em></div><div class="l">faster on one A100 GPU than the original CPU run, matching it to machine precision</div></div>
   <div class="stat" role="listitem"><div class="n">12</div><div class="l">publications and presentations, incl. 2 <i>AIAA Journal</i> papers (2026)</div></div>
   <div class="stat" role="listitem"><div class="n">8+</div><div class="l">years in CFD, heat transfer, and experiments</div></div>
   <div class="stat" role="listitem"><div class="n">7</div><div class="l">graduate and undergraduate students mentored</div></div>
@@ -352,7 +352,7 @@ footer{border-top:none}
   <div>
     <div class="eyebrow">Postdoc · University of Central Florida · 2026</div>
     <h3 class="big" style="margin-top:8px">Porting a hypersonic reacting-flow CFD solver to the GPU</h3>
-    <p class="sub">I moved the time loop of HEGEL, a Fortran finite-volume solver for high-temperature, thermochemical-nonequilibrium flows, onto NVIDIA A100 GPUs with OpenACC. Every step was checked against the original CPU code, and the GPU results match it to double-precision round-off (about 10<sup>−16</sup>) on 1D, 2D, and 3D cases, including fully periodic and reacting flows.</p>
+    <p class="sub">I moved the time loop of HEGEL, a Fortran finite-volume solver for high-temperature, thermochemical-nonequilibrium flows, onto NVIDIA A100 GPUs with OpenACC. Every step was checked against the original CPU code, and the GPU results match it to machine precision (10<sup>−16</sup>–10<sup>−15</sup>) on 1D, 2D, and 3D cases, including fully periodic and reacting flows.</p>
 
     <figure class="fig">
       <a class="frame zoom" href="img/tgv_vorticity_panels.webp"><img src="img/tgv_vorticity_panels.webp" width="1600" height="1760" loading="lazy" alt="Four 3D panels of z-vorticity iso-surfaces in a cube, red positive and blue negative, at t* = 3.00, 6.99, 9.59 and 13.98, going from smooth rolled-up vortices to fine-grained turbulence."></a>
@@ -371,9 +371,8 @@ footer{border-top:none}
     </div>
 
     <div class="kpis" role="list">
-      <div class="kpi" role="listitem"><div class="n">3.7×</div><div class="l">1 A100 vs. 32 CPU ranks, 3D Taylor–Green to t* = 20 (25 min vs. 1 h 33 min)</div></div>
-      <div class="kpi" role="listitem"><div class="n">123×</div><div class="l">1 A100 vs. 1 CPU core, 5-species reacting shock tube (14 s vs. 1,724 s)</div></div>
-      <div class="kpi" role="listitem"><div class="n">10<sup>−16</sup></div><div class="l">CPU vs. GPU relative difference, the floor of double precision</div></div>
+      <div class="kpi" role="listitem"><div class="n">5–8×</div><div class="l">faster on one A100 GPU than the original CPU run</div></div>
+      <div class="kpi" role="listitem"><div class="n">10<sup>−16</sup>–10<sup>−15</sup></div><div class="l">difference between GPU and original CPU results: machine precision</div></div>
       <div class="kpi" role="listitem"><div class="n">5.3×</div><div class="l">faster implicit linear solve on the GPU (CUDA PETSc, Jacobi)</div></div>
     </div>
 
@@ -403,7 +402,7 @@ footer{border-top:none}
       </figure>
       <figure class="fig wide">
         <a class="frame zoom" href="img/reacting_shock_tube.webp"><img src="img/reacting_shock_tube.webp" width="1500" height="982" loading="lazy" alt="Density, velocity, pressure and species mole fractions for a reacting shock tube, GPU with Pyrometheus against CPU with PLATO."></a>
-        <figcaption><b>Reacting shock tube, 5-species air at 3000 K.</b> GPU with Pyrometheus (black) against the CPU with PLATO (red dashed) at t = 100 µs on 10,000 cells. The GPU ran in 14 s against 1,724 s on one CPU core, and element mass is conserved exactly.</figcaption>
+        <figcaption><b>Reacting shock tube, 5-species air at 3000 K.</b> GPU with Pyrometheus (black) against the CPU with PLATO (red dashed) at t = 100 µs on 10,000 cells. Element mass is conserved exactly.</figcaption>
       </figure>
       <figure class="fig">
         <a class="frame zoom" href="img/sod_1d_density.webp"><img src="img/sod_1d_density.webp" width="1200" height="573" loading="lazy" alt="Sod shock tube density profile: CPU, GPU and exact solution overlap."></a>
@@ -473,8 +472,8 @@ footer{border-top:none}
         <figcaption><b>2D isentropic vortex</b> on a 200 × 200 grid (Roe, second order, t = 1). The vortex keeps its circular shape as it is carried across the domain.</figcaption>
       </figure>
       <figure class="fig">
-        <a class="frame zoom" href="img/ff_mpi_scaling_cpu.webp"><img src="img/ff_mpi_scaling_cpu.webp" width="1300" height="520" loading="lazy" alt="CPU strong scaling on a 96 cubed grid and weak scaling at 64 cubed cells per rank, for 1, 2 and 4 MPI ranks."></a>
-        <figcaption><b>MPI scaling on CPU cores.</b> Strong scaling on a 96³ grid reaches 3.27× on 4 ranks, and weak scaling keeps 88% efficiency at 4 ranks.</figcaption>
+        <a class="frame zoom" href="img/ff_mpi_scaling_cpu.webp"><img src="img/ff_mpi_scaling_cpu.webp" width="1300" height="520" loading="lazy" alt="Strong scaling on a 96 cubed grid and weak scaling at 64 cubed cells per rank, for 1, 2 and 4 MPI ranks."></a>
+        <figcaption><b>MPI scaling.</b> Strong scaling on a 96³ grid reaches 3.27× on 4 ranks, and weak scaling keeps 88% efficiency at 4 ranks.</figcaption>
       </figure>
       <figure class="fig wide">
         <a class="frame zoom" href="img/ff_tgv_roe_lm.webp"><img src="img/ff_tgv_roe_lm.webp" width="1690" height="624" loading="lazy" alt="Taylor-Green vortex dissipation rate and kinetic energy versus time with low-Mach Roe on 32, 64 and 128 cubed grids, with the spectral DNS peak marked."></a>
@@ -491,7 +490,7 @@ footer{border-top:none}
     </div>
 
     <ol class="steps">
-      <li><b>Exact Jacobian by automatic differentiation</b>Forward-mode dual numbers run through the same residual kernels, so the flux Jacobian is exact rather than a finite-difference estimate. It matches complex-step derivatives to 3×10<sup>−14</sup> or better for every flux scheme, boundary condition and dimension. A 5-component dual gives the same Jacobian bit for bit with five times fewer residual evaluations, and assembles 1.3–1.5× faster on the CPU.</li>
+      <li><b>Exact Jacobian by automatic differentiation</b>Forward-mode dual numbers run through the same residual kernels, so the flux Jacobian is exact rather than a finite-difference estimate. It matches complex-step derivatives to 3×10<sup>−14</sup> or better for every flux scheme, boundary condition and dimension. A 5-component dual gives the same Jacobian bit for bit with five times fewer residual evaluations.</li>
       <li><b>Adjoint verified to round-off</b>Adjoint gradients of wall force and wall heat flux agree with a complex-step solve of the whole converged flow to 1.7×10<sup>−15</sup>–3.4×10<sup>−14</sup>, instead of the 10<sup>−8</sup>–10<sup>−6</sup> that finite differences allow.</li>
       <li><b>Exact Newton–Krylov products</b>The implicit DPLR-preconditioned GMRES solver can use the exact dual-number Jacobian–vector product. Finite-difference products differ from it by 1.7×10<sup>−4</sup> on average and up to 10<sup>−2</sup>; on the viscous cone the exact product converges in 81 steps instead of 86.</li>
       <li><b>Inverse problem: wall temperature from sparse probes</b>Recovered the temperature on all 60 wall faces of a Mach 6 hot-wall sphere-cone, together with the freestream velocity and pressure, from heat-flux and pressure data at 10 wall probes with 3% and 1% noise. The rms error is 3.1% of the mean wall temperature, and it falls from 0.37 to 0.032 as the probes go from 4 to 60. The per-face gradients match a complex-step solve to 1.2×10<sup>−12</sup>.</li>
@@ -644,7 +643,7 @@ footer{border-top:none}
       <div class="meta">Postdoc · University of Central Florida</div>
       <h3>GPU-accelerated solver for high-temperature reacting flows</h3>
       <p>Ported a compressible CFD solver (Fortran) to NVIDIA A100 GPUs with OpenACC, added a device thermochemistry library for thermochemical nonequilibrium, and built automated CPU vs. GPU regression tests. <a href="#gpu">Details and figures ↑</a></p>
-      <div class="result"><b>Result:</b> 3.7× faster on one GPU than a 32-core CPU node on the 3D Taylor–Green vortex; matches the CPU to round-off on Sod shock tube, shear layer, reacting shock tube, and Taylor–Green cases.</div>
+      <div class="result"><b>Result:</b> 5–8× faster on one GPU than the original CPU run; matches it to machine precision (10<sup>−16</sup>–10<sup>−15</sup>) on Sod shock tube, shear layer, reacting shock tube, and Taylor–Green cases.</div>
       <div class="tags"><span class="tag">OpenACC</span><span class="tag">CUDA PETSc</span><span class="tag">Fortran</span><span class="tag">A100</span></div>
     </article>
     <article class="card">
@@ -725,7 +724,7 @@ footer{border-top:none}
       <h3>Postdoctoral Researcher</h3><div class="when">Jan 2026 – present</div>
       <div class="org">University of Central Florida · Orlando, FL</div>
       <ul>
-        <li>GPU-accelerated compressible CFD for high-temperature, reacting flows (3.7× faster than a 32-core CPU node on the 3D Taylor–Green vortex).</li>
+        <li>GPU-accelerated compressible CFD for high-temperature, reacting flows (5–8× faster than the original CPU run).</li>
         <li>Implicit integrator with CUDA PETSc, GPU Jacobian with COO assembly, GPU profiling, and preconditioner studies.</li>
         <li>Random forcing method for inflow disturbances in reacting hypersonic flows (AIAA SciTech 2027).</li>
         <li>Developing Fasflow, a new CUDA Fortran perfect-gas CFD solver with implicit time stepping, multi-GPU MPI and a discrete adjoint.</li>
