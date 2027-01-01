@@ -404,17 +404,13 @@ footer{border-top:none}
         <a class="frame zoom" href="img/reacting_shock_tube.webp"><img src="img/reacting_shock_tube.webp" width="1500" height="982" loading="lazy" alt="Density, velocity, pressure and species mole fractions for a reacting shock tube, GPU with Pyrometheus against CPU with PLATO."></a>
         <figcaption><b>Reacting shock tube, 5-species air at 3000 K.</b> GPU with Pyrometheus (black) against the CPU with PLATO (red dashed) at t = 100 µs on 10,000 cells. Element mass is conserved exactly.</figcaption>
       </figure>
-      <figure class="fig">
+      <figure class="fig wide">
         <a class="frame zoom" href="img/sod_1d_density.webp"><img src="img/sod_1d_density.webp" width="1200" height="573" loading="lazy" alt="Sod shock tube density profile: CPU, GPU and exact solution overlap."></a>
         <figcaption><b>1D Sod shock tube.</b> CPU, GPU and the exact solution overlap. Density, pressure and temperature are bit-for-bit identical between CPU and GPU.</figcaption>
       </figure>
-      <figure class="fig">
-        <a class="frame zoom" href="img/sod_1m_walltime.webp"><img src="img/sod_1m_walltime.webp" width="1100" height="562" loading="lazy" alt="Wall time bar chart for 1 million cells: CPU 1 core 5491 s, 16 cores 430 s, 32 cores 302 s, GPU 200 s."></a>
-        <figcaption><b>Scaling at 1 million cells.</b> One A100 finished in 200 s against 302 s on 32 cores and 5,491 s on one core. On small meshes the CPU node still wins, because the GPU needs enough work to stay busy.</figcaption>
-      </figure>
       <figure class="fig wide">
         <a class="frame zoom" href="img/sod_2d_large.webp"><img src="img/sod_2d_large.webp" width="1200" height="733" loading="lazy" alt="2D shock tube on a 1000 by 1000 mesh: GPU density, pressure and velocity against the exact solution."></a>
-        <figcaption><b>2D shock tube, 1000 × 1000 cells (1 million).</b> GPU density, pressure and velocity against the exact solution; 82.6 s on one GPU.</figcaption>
+        <figcaption><b>2D shock tube, 1000 × 1000 cells (1 million).</b> GPU density, pressure and velocity against the exact solution.</figcaption>
       </figure>
     </div>
 
